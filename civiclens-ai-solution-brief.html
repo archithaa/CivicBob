@@ -137,7 +137,7 @@ body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f7f8f
   
   <div class="sec">
     <div class="sec-h">The Solution: CivicLens</div>
-    <div class="sec-lead">A three-layer AI system: data pipeline → interactive explorer → conversational analyst</div>
+    <div class="sec-lead">A four-layer AI system: data pipeline → interactive explorer → conversational analyst → agentic investigator</div>
 
     <div class="callout callout-blue">
       <strong>Core insight:</strong> Bengaluru's civic problem is not a data shortage — it is a signal extraction and accessibility problem. CivicLens converts raw complaint noise into structured, ranked, explainable civic cases, then makes them queryable in plain English using RAG-grounded LLM reasoning.
@@ -171,6 +171,14 @@ body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f7f8f
         <strong>City mode (no case selected):</strong> Uses Retrieval-Augmented Generation (RAG). The user's question is embedded in-browser using <code>all-MiniLM-L6-v2</code> running as a WASM module via <code>@huggingface/transformers</code>. The resulting 384-dim vector is compared via cosine similarity against 298 pre-computed case embeddings (built offline, served as a static JSON file). The top-5 most semantically relevant cases are fetched and injected into the system prompt. The LLM — Qwen 27B via Groq API — then answers with real ward names, real scores, and real complaint counts. No hallucination.<br /><br />
         <strong>Widget generation:</strong> When the question is comparative ("which wards are worst?", "show me the tier breakdown"), the LLM can optionally emit a structured JSON chart spec that the UI renders inline as a bar, pie, or stat widget — no external charting library needed.
       </div>
+    <div class="card">
+      <div class="card-t">Layer 4 — Ward Investigation Agent (Python + Groq tool calling)</div>
+      <div class="card-b">
+        An autonomous agentic loop that takes a natural language query about any Bengaluru ward and produces a structured briefing — without the user specifying which data to look at.<br /><br />
+        <strong>How it works:</strong> The agent is given 4 typed tools and a goal. It decides which tools to call, in what order, and when it has enough information to write the briefing. A typical investigation calls 4-5 tools: first <code>get_ward_cases</code> for the full picture, then <code>get_case_detail</code> on the HIGH priority cases, then <code>get_ward_metrics</code> to cross-reference spend, and optionally <code>find_similar_wards</code> to benchmark.<br /><br />
+        <strong>What it surfaces that a single LLM call cannot:</strong> anomalies — wards where BBMP is spending crores but complaint resolution rates are still above 60%, or where complaints are being re-opened after being marked resolved (a proxy for shoddy repairs). These require joining two datasets and reasoning about the gap, which needs a tool-use loop.<br /><br />
+        <strong>Run it:</strong> <code>python -m agent.ward_agent "Tell me about Horamavu ward"</code>
+      </div>
     </div>
   </div>
 
@@ -190,9 +198,11 @@ body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f7f8f
       <span class="fl-arr">→</span>
       <span class="fl-node purple">Embeddings (build-time)</span>
       <span class="fl-arr">→</span>
-      <span class="fl-node amber">RAG (runtime)</span>
+      <span class="fl-node amber">RAG / Tool Call</span>
       <span class="fl-arr">→</span>
       <span class="fl-node amber">Qwen 27B</span>
+      <span class="fl-arr">→</span>
+      <span class="fl-node gray">Briefing / Widget</span>
     </div>
 
     <div class="tbl-wrap">
@@ -297,8 +307,12 @@ body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f7f8f
         <div class="card-b">@huggingface/transformers (WASM) · all-MiniLM-L6-v2 · Cosine similarity RAG · Qwen 27B · Groq API</div>
       </div>
       <div class="card">
+        <div class="card-t">Agentic Workflow</div>
+        <div class="card-b">Groq tool calling · Python function tools · autonomous multi-step reasoning · ward briefing generation</div>
+      </div>
+      <div class="card">
         <div class="card-t">Infrastructure</div>
-        <div class="card-b">100% static — no backend server, no database, no auth. Served as a Vite SPA. All AI calls go directly from the browser to the Groq API.</div>
+        <div class="card-b">UI: 100% static Vite SPA — no backend. Agent: CLI Python script, runs locally against static JSON files. All LLM calls via Groq API.</div>
       </div>
     </div>
   </div>
@@ -313,9 +327,9 @@ body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f7f8f
       <div class="card-b">
         <strong>Live data feed:</strong> Connect to ICMC's live API so cases update automatically rather than being a 2022 snapshot.<br /><br />
         <strong>Multilingual AI:</strong> The ward official audience in Bengaluru is Kannada-first. The AI assistant should respond in Kannada when asked.<br /><br />
+        <strong>Expanded agent tools:</strong> Add tools for cross-ward comparison ("which 5 wards are spending the most with the least improvement?"), anomaly detection, and automated complaint letter drafting — all doable with the existing data.<br /><br />
         <strong>Work order correlation:</strong> The temporal gap between ICMC complaints (2019–2022) and KAUN work orders (2023–2026) is currently flagged but not bridged. With better data, you could ask "did the ₹2.4Cr road work in Bellandur actually fix the pothole problem?"<br /><br />
-        <strong>Multi-city generalisation:</strong> The pipeline is city-agnostic. The same system could run on Chennai, Hyderabad, or Mumbai complaint data with minor config changes.<br /><br />
-        <strong>Offline mobile app:</strong> The RAG retrieval is fully client-side — it already works offline after first load. A PWA wrapper would make CivicLens usable by ward officials in areas with patchy connectivity.
+        <strong>Multi-city generalisation:</strong> The pipeline is city-agnostic. The same system could run on Chennai, Hyderabad, or Mumbai complaint data with minor config changes.
       </div>
     </div>
   </div>

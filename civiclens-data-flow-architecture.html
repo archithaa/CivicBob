@@ -208,6 +208,10 @@ code{font-size:10px;background:#e5e7eb;padding:1px 4px;border-radius:3px;font-fa
             <div class="node-title">Overview Dashboard</div>
             <div class="node-sub">KPI cards · trend charts<br />Top wards · priority cases</div>
           </div>
+          <div class="node">
+            <div class="node-title">Ward Investigation Agent</div>
+            <div class="node-sub">Python CLI · Groq tool calling<br />4 tools · autonomous reasoning loop</div>
+          </div>
         </div>
       </div>
 
@@ -228,22 +232,22 @@ code{font-size:10px;background:#e5e7eb;padding:1px 4px;border-radius:3px;font-fa
   
   <div class="section">
     <div class="stitle">AI Chat — RAG Flow</div>
-    <div class="ssub">City-level questions grounded in real case data · zero extra infra · fully client-side retrieval</div>
+    <div class="ssub">Two modes: in-browser RAG chat · Python agentic investigation loop</div>
     <div class="rag-grid">
       <div class="rag-card">
         <div class="rag-num">1</div>
         <div class="rag-t">Build-time Embeddings</div>
-        <div class="rag-b">Node.js script runs <em>once</em> — embeds all 298 cases with <code>all-MiniLM-L6-v2</code> → saves 298 × 384-dim vectors to <code>embeddings.json</code>. Re-run when case data changes.</div>
+        <div class="rag-b">Node.js script runs <em>once</em> — embeds all 298 cases with <code>all-MiniLM-L6-v2</code> → saves 298 × 384-dim vectors to <code>embeddings.json</code>. Shared by both the UI and agent.</div>
       </div>
       <div class="rag-card">
         <div class="rag-num">2</div>
-        <div class="rag-t">In-browser Retrieval</div>
-        <div class="rag-b">User query → <strong>@huggingface/transformers WASM</strong> (same model, runs client-side, ~25 MB one-time download) → cosine similarity vs all 298 vectors → top-5 case IDs.</div>
+        <div class="rag-t">In-browser RAG (UI)</div>
+        <div class="rag-b">User query → <strong>WASM embed</strong> → cosine sim → top-5 cases injected into prompt → Qwen 27B responds. Fully client-side, works offline after first load.</div>
       </div>
       <div class="rag-card">
         <div class="rag-num">3</div>
-        <div class="rag-t">Grounded LLM Response</div>
-        <div class="rag-b">Top-5 <code>CaseFull</code> records injected into system prompt → <strong>Qwen 27B via Groq</strong> answers with real ward names, real scores, real complaint counts. No hallucination.</div>
+        <div class="rag-t">Agentic Loop (CLI)</div>
+        <div class="rag-b"><code>python -m agent.ward_agent "..."</code> → Groq tool calling → agent calls get_ward_cases, get_case_detail, get_ward_metrics, find_similar_wards → structured ward briefing with anomaly detection.</div>
       </div>
     </div>
   </div>
@@ -255,8 +259,8 @@ code{font-size:10px;background:#e5e7eb;padding:1px 4px;border-radius:3px;font-fa
       <span class="pill">React 18</span><span class="pill">TypeScript</span><span class="pill">Vite</span>
       <span class="pill">Tailwind CSS</span><span class="pill">Recharts</span><span class="pill">Leaflet</span>
       <span class="pill">@huggingface/transformers</span><span class="pill">sentence-transformers</span>
-      <span class="pill">Groq API</span><span class="pill">Python pipeline</span>
-      <span class="pill">Pandas</span><span class="pill">scikit-learn</span><span class="pill">DBSCAN</span>
+      <span class="pill">Groq API</span><span class="pill">Groq tool calling</span>
+      <span class="pill">Python pipeline</span><span class="pill">Pandas</span><span class="pill">scikit-learn</span><span class="pill">DBSCAN</span>
     </div>
   </div>
 
