@@ -31,6 +31,21 @@ data/processed/dedup_candidates.json
 data/processed/civic_cases.json
 data/processed/work_orders_normalised.json
 
+# -- Bob-generated sprint/planning docs (internal noise) -----------------------
+DATA_RECONNAISSANCE.md
+sprint-1-data-acquisition-plan.md
+SPRINT2_TECHNICAL_DOCS.md
+data/metadata/acquisition_report.md
+data/metadata/dataset_profiles.md
+data/metadata/data_access_issues.md
+data/metadata/environment_probe.md
+data/metadata/source_manifest.md
+data/metadata/sprint2_use_case_selection.md
+data/processed/sprint2_evaluation.md
+data/processed/sprint3_audit_report.md
+data/processed/sprint3_dashboard_spec.md
+data/processed/sprint4_validation_report.md
+
 # -- OS / editor noise ---------------------------------------------------------
 .DS_Store
 Thumbs.db
